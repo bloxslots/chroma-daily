@@ -63,10 +63,11 @@ jobs:
       - name: Save APK to the 'apk' branch
         run: |
           mkdir /tmp/out && cp ChromaDaily.apk /tmp/out/
+          cp app/build/outputs/bundle/release/*.aab /tmp/out/ChromaDaily-release.aab
           cd /tmp/out
           git init -q -b apk
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add ChromaDaily.apk
+          git add ChromaDaily.apk ChromaDaily-release.aab
           git commit -qm "APK from build ${{ github.run_number }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk
