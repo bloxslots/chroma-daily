@@ -2,7 +2,11 @@ name: Build APK
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -45,3 +49,24 @@ jobs:
         with:
           name: ChromaDaily-release-aab
           path: app/build/outputs/bundle/release/*.aab
+
+      - name: Publish APK as a GitHub Release (direct download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk ChromaDaily.apk
+          gh release create "build-${{ github.run_number }}" ChromaDaily.apk \
+            --title "Chroma Daily build ${{ github.run_number }}" \
+            --notes "Install ChromaDaily.apk on your Android phone (allow installs from unknown sources)." \
+            --latest
+
+      - name: Save APK to the 'apk' branch
+        run: |
+          mkdir /tmp/out && cp ChromaDaily.apk /tmp/out/
+          cd /tmp/out
+          git init -q -b apk
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add ChromaDaily.apk
+          git commit -qm "APK from build ${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk
