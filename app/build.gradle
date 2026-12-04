@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.chromadaily.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.chromadaily.app"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    // Release signing: set these four environment variables (or GitHub secrets)
+    // to produce a Play-Store-ready signed AAB/APK. Without them, release builds are unsigned.
+    signingConfigs {
+        release {
+            def ks = System.getenv("CHROMA_KEYSTORE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("CHROMA_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CHROMA_KEY_ALIAS")
+                keyPassword System.getenv("CHROMA_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (System.getenv("CHROMA_KEYSTORE")) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// No third-party dependencies: the app uses only the Android framework,
+// which keeps the APK tiny (~40 KB) and the build simple.
